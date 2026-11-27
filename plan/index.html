@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Plan · Nabız · Sağlık Komitesi</title>
+<meta name="theme-color" content="#061423">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<style>
+:root { --bg:#061423; --panel:#0b1f33; --line:rgba(160,210,255,.14); --ink:#f4fbff; --muted:#93acc2; --mint:#2ee6b8; --coral:#ff5a6e; --yellow:#ffd35a; --blue:#5ab8ff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Archivo', system-ui, sans-serif; padding: 28px clamp(14px, 3vw, 44px) 60px; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; opacity: .55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='80'%3E%3Cpath d='M0 40h80l10-22 14 44 12-30 8 8h106' fill='none' stroke='%232ee6b8' stroke-opacity='.08' stroke-width='2'/%3E%3C/svg%3E") repeat; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.k { font: 500 13px 'DM Mono', monospace; letter-spacing: .2em; color: var(--mint); text-transform: uppercase; }
+h1 { margin: 4px 0 0; font-size: clamp(32px, 4vw, 56px); font-weight: 900; letter-spacing: -.02em; }
+.clock { font: 500 clamp(28px, 3vw, 44px) 'DM Mono', monospace; color: var(--yellow); }
+.days { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 18px; }
+.days button { font: 600 15px 'Archivo', sans-serif; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.days button.on { background: var(--mint); color: #03211a; border-color: var(--mint); }
+.now { display: none; margin-bottom: 18px; padding: 16px 20px; border-radius: 18px; border: 2px solid var(--yellow); background: rgba(255,211,90,.08); }
+.now.on { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+.now b { font-size: clamp(20px, 2.2vw, 30px); }
+.now .mono { font: 500 14px 'DM Mono', monospace; color: var(--yellow); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 14px; }
+.blk { border-radius: 20px; border: 1px solid var(--line); background: var(--panel); padding: 16px 16px 12px; }
+.blk.brk { background: rgba(90,184,255,.06); border-style: dashed; }
+.blk h3 { margin: 0 0 10px; font-size: 18px; display: flex; justify-content: space-between; gap: 10px; }
+.blk h3 span { font: 400 14px 'DM Mono', monospace; color: var(--muted); }
+ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+li { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; padding: 8px 9px; border-radius: 10px; font-size: 16px; align-items: baseline; }
+li .t { font: 500 14px 'DM Mono', monospace; color: var(--muted); }
+li em { font: normal 500 13px 'DM Mono', monospace; color: var(--muted); }
+li.buf { opacity: .55; font-style: italic; }
+li.past { opacity: .4; }
+li.now { background: rgba(255,211,90,.14); outline: 1px solid var(--yellow); }
+.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 14px; margin-top: 18px; }
+.side div { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); padding: 14px 18px; }
+.side h4 { margin: 0 0 8px; font: 500 13px 'DM Mono', monospace; letter-spacing: .15em; color: var(--coral); }
+.side div:last-child h4 { color: var(--mint); }
+.side ul { margin: 0; padding-left: 18px; line-height: 1.6; color: var(--ink); }
+a { color: var(--mint); }
+.links { font: 500 14px 'DM Mono', monospace; color: var(--muted); margin-top: 18px; }
+@media print { body { background: #fff; color: #000; } body::before, .days, .links { display: none; } .blk { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="k">Nabız · Sağlık Komitesi · III. Galip Vardar Eğitim Forumu (BKVEF)</div>
+    <h1>Plan</h1>
+  </div>
+  <div class="clock" id="clock">--:--</div>
+</header>
+<div class="days" id="days"></div>
+<div class="now" id="now"></div>
+<div class="grid" id="blocks"></div>
+<div class="side">
+  <div><h4>SÜRE YETMEZSE KES</h4><ul id="cut"></ul></div>
+  <div><h4>ASLA KESME</h4><ul id="never"></ul></div>
+</div>
+<p class="links">Resmi program: III. BKVEF Zaman Çizelgesi (Duyurular, 26.11.2026 güncel sürüm) · <a href="../chair/">Başkan paneli</a> · <a href="../?board=1" target="_blank">Tahta</a></p>
+<script src="../assets/js/content.js"></script>
+<script src="../assets/js/steps.js"></script>
+<script src="../chair/plan.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const days = Object.keys(GL_PLAN);
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let day = new URLSearchParams(location.search).get('gun');
+day = days[(+day || 0) - 1] || (days.includes(todayKey()) ? todayKey() : days[0]);
+const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+$('#days').innerHTML = days.map(d => `<button data-d="${d}">${GL_PLAN[d].name}</button>`).join('');
+document.querySelectorAll('#days button').forEach(b => b.onclick = () => { day = b.dataset.d; render(); });
+$('#cut').innerHTML = GL_CUT.map(x => `<li>${x}</li>`).join('');
+$('#never').innerHTML = GL_NEVER.map(x => `<li>${x}</li>`).join('');
+function render() {
+  document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', b.dataset.d === day));
+  const now = new Date(), nm = now.getHours() * 60 + now.getMinutes(), isToday = day === todayKey();
+  let cur = null;
+  $('#blocks').innerHTML = GL_PLAN[day].blocks.map(b => {
+    const brk = /Kahve|Öğle|seminer/i.test(b.t) && !/Komite/.test(b.t);
+    return `<div class="blk${brk ? ' brk' : ''}"><h3>${b.t}<span>${b.s}–${b.e}</span></h3><ol>${b.items.map(([t, txt, d]) => {
+      let c = /TAMPON/.test(txt) ? 'buf' : '';
+      if (isToday) { const st = toMin(t), en = st + (d || 0); if (nm >= st && nm < en) { c += ' now'; cur = { t, txt, left: en - nm }; } else if (nm >= en) c += ' past'; }
+      return `<li class="${c}"><span class="t">${t}</span><span>${txt}</span><em>${d ? d + '′' : ''}</em></li>`;
+    }).join('')}</ol></div>`;
+  }).join('');
+  $('#now').className = 'now' + (cur ? ' on' : '');
+  $('#now').innerHTML = cur ? `<span class="mono">ŞİMDİ · ${cur.t}</span><b>${cur.txt}</b><span class="mono">${cur.left} dk kaldı</span>` : '';
+  $('#clock').textContent = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+}
+render(); setInterval(render, 20000);
+</script>
+</body>
+</html>

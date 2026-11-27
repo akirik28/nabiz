@@ -2,12 +2,12 @@
    Oturum blokları (İstanbul saati) + blok içindeki boşluklar TAMPON olarak gösterilir. */
 (function () {
   const DATES = { 1: '2026-11-27', 2: '2026-11-28', 3: '2026-11-29', 4: '2026-11-30' };
-  const NAMES = { 1: '1. Gün · Tanışma', 2: '2. Gün · Komite Çalışması I', 3: '3. Gün · Komite Çalışması II', 4: '4. Gün · Genel Kurul' };
+  const NAMES = { 1: '1. Gün · Icebreaker', 2: '2. Gün · Komite Çalışması I', 3: '3. Gün · Komite Çalışması II', 4: '4. Gün · Genel Kurul' };
   const BLOCKS = {
-    1: [['16:20', '17:15', 'Komite oryantasyonu · "Ben → Sen"'], ['17:35', '19:00', 'Komite çalışması · "Çatışma → Biz"']],
-    2: [['12:45', '13:30', 'Blok 1 · konu'], ['13:30', '14:15', 'Öğle arası (tahmini)'], ['14:15', '16:15', 'Blok 2 · öğren + oyna'], ['16:15', '18:30', 'Blok 3 · problemler']],
-    3: [['09:00', '10:30', 'Blok 1 · amaç + giriş'], ['10:30', '12:30', 'Blok 2 · işlem hükümleri'], ['12:30', '13:30', 'Öğle (tahmini)'], ['13:30', '16:20', 'Blok 3 · AKT\'yi bitir'], ['16:20', '19:30', 'Blok 4 · GA hazırlığı']],
-    4: [['09:00', '19:00', 'Genel Kurul + Kapanış']]
+    1: [['17:20', '19:30', 'Komite oryantasyonu · sadece icebreaker → video']],
+    2: [['09:00', '10:45', 'Komite 1'], ['10:45', '12:20', 'Kahve · seminer · kahve'], ['12:20', '13:20', 'Komite 2'], ['13:20', '14:20', 'Öğle'], ['14:20', '16:00', 'Komite 3'], ['16:00', '16:20', 'Kahve'], ['16:20', '17:30', 'Komite 4'], ['17:30', '17:50', 'Kahve'], ['17:50', '19:00', 'Komite 5']],
+    3: [['09:00', '11:00', 'Komite 1'], ['11:00', '11:30', 'Kahve'], ['11:30', '13:00', 'Komite 2'], ['13:00', '14:00', 'Öğle'], ['14:00', '15:45', 'Komite 3'], ['15:45', '16:15', 'Kahve'], ['16:15', '17:30', 'Komite 4'], ['17:30', '17:45', 'Kahve'], ['17:45', '19:30', 'Komite 5']],
+    4: [['09:00', '19:30', 'Genel Kurul (4 oturum) + Kapanış']]
   };
   const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
   const fmt = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -36,6 +36,6 @@
     plan[DATES[d]] = { name: NAMES[d], blocks };
   });
   window.GL_PLAN = plan;
-  window.GL_CUT = ['Hızlı Tanışma → 8 dk (−4)', 'Kör Hayvan Oyunu (−7; grupları chair kartla dağıtır)', 'Kovan / Ninja enerjileri (−5 her biri)', 'Kriz Masası → 4 kart (−15)', 'Sırt Çantalı Beyin Fırtınası → 12 dk (−8)', '4. Rotasyon · Eşleştir → 25 dk (−15)', 'Genel Kurul provası → 30 dk (−15)'];
-  window.GL_NEVER = ['Altın Kurallar + Bayrak', 'Kayıp Kutu + En çok kim sorumlu? + debrief', 'Konu videosu', 'Uzman grupları', 'Amaç cümlesi', 'Banka / Hastane / Mezarlık', 'Son kontrol', 'Konuşma hazırlığı'];
+  window.GL_CUT = ['1. gün: Hiç … yaptın mı? → 6 dk (−6)', '1. gün: Sessiz Sıra (−10)', '1. gün: Bunu kim yazdı? (−10)', 'Kriz Masası → 4 kart (−15)', 'Sırt Çantalı Beyin Fırtınası → 12 dk (−8)', '3. Rotasyon · Eşleştir → 30 dk (−15)', 'Genel Kurul provası → 30 dk (−15)'];
+  window.GL_NEVER = ['1. gün sonu: konu videosu', 'Altın Kurallar + Bayrak', 'Kayıp Kutu + En çok kim sorumlu? + debrief', 'Uzman grupları', 'Amaç cümlesi', 'Banka / Hastane / Mezarlık', 'Son kontrol', 'Konuşma hazırlığı'];
 })();
