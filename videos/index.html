@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videolar · Nabız · Sağlık Komitesi</title>
+<meta name="theme-color" content="#061423">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<style>
+:root { --bg:#061423; --ink:#f4fbff; --ink-2:#a9c0d4; --mint:#2ee6b8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Archivo', system-ui, sans-serif; padding: 4vh 4vw 6vh; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; opacity: .5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='80'%3E%3Cpath d='M0 40h80l10-22 14 44 12-30 8 8h106' fill='none' stroke='%232ee6b8' stroke-opacity='.10' stroke-width='2'/%3E%3C/svg%3E") repeat; }
+.k { font: 500 clamp(13px, 1.4vw, 20px) 'DM Mono', monospace; letter-spacing: .2em; color: var(--mint); }
+h1 { margin: 1vh 0 4vh; font-size: clamp(40px, 6vw, 96px); font-weight: 900; letter-spacing: -.02em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: 3vw; }
+.v { border: 2px solid var(--c); border-radius: 26px; padding: 16px; background: color-mix(in srgb, var(--c) 7%, transparent); box-shadow: 0 0 40px color-mix(in srgb, var(--c) 18%, transparent); }
+.v video { width: 100%; border-radius: 16px; display: block; background: #000; aspect-ratio: 16/9; }
+.v .ph { aspect-ratio: 16/9; border-radius: 16px; display: grid; place-items: center; background: #0b2136; color: var(--ink-2); font: 500 16px 'DM Mono', monospace; text-align: center; padding: 20px; }
+.v h2 { margin: 14px 6px 4px; font-size: clamp(22px, 2.2vw, 34px); }
+.v p { margin: 0 6px 6px; color: var(--ink-2); font-size: clamp(14px, 1.3vw, 20px); }
+a.back { color: var(--mint); font: 500 15px 'DM Mono', monospace; text-decoration: none; }
+</style>
+</head>
+<body>
+<a class="back" href="../">← Nabız</a>
+<div class="k">SAĞLIK KOMİTESİ · BKVEF 2026</div>
+<h1>Videolar 🎬</h1>
+<div class="grid" id="grid"></div>
+<script src="../assets/js/content.js"></script>
+<script>
+const COL = ['#2ee6b8', '#ff5a6e', '#ffd35a', '#5ab8ff', '#a98bff', '#2ee6b8'];
+const DESC = {
+  'konu-tanitimi': 'Mira ve Deniz anlatıyor: ilaç neden yok, yolculuğu nerede kopuyor, kim ne istiyor?',
+  'kayip-kutu': 'Yeşilkent\'te kaybolan bir ilaç ve altı kişi. Sence en çok kim sorumlu?',
+  'ilac-fiyati': 'İlaç avrosu, kur farkı ve "fiyat artarsa kim öder?" sorusu.',
+  'akt-yazimi': 'Amaç cümlesi, giriş hükümleri, işlem hükümleri — adım adım.',
+  'lego-yontemi': 'KİM + NEDEN + NASIL + NE: işlem hükmünü parça parça kur.',
+  'genel-kurul': 'Savunma, açık tartışma, cevap, toparlama ve oylama — ipuçlarıyla.'
+};
+const g = document.getElementById('grid');
+Object.entries(window.NB_VIDEOS).forEach(([k, v], i) => {
+  const d = document.createElement('div'); d.className = 'v'; d.style.setProperty('--c', COL[i % COL.length]);
+  d.innerHTML = `<div class="ph">Video hazırlanıyor…</div><h2>${v.label}</h2><p>${DESC[k] || ''}</p>`;
+  g.append(d);
+  fetch("../" + v.src, { method: 'HEAD' }).then(r => { if (!r.ok) return;
+    d.querySelector('.ph').outerHTML = `<video controls playsinline preload="metadata" poster="../${v.poster}" src="../${v.src}"></video>`; }).catch(() => {});
+});
+</script>
+</body>
+</html>

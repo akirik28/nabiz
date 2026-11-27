@@ -1,0 +1,2 @@
+{ "name": "Nabız · Sağlık Komitesi · BKVEF 2026", "short_name": "Nabız", "lang": "tr", "start_url": "./", "display": "standalone", "background_color": "#061423", "theme_color": "#061423",
+  "icons": [{ "src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }

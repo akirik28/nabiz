@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 Çatışma · Sağlık Komitesi</title>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<style>
+:root { --sans:'Archivo',system-ui,sans-serif; --mono:'DM Mono',ui-monospace,monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #2a2f3d; font-family: var(--sans); color: #0b0f1a; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; padding: 12px 16px; background: #061423; color: #eaf0ff; font: 500 14px var(--mono); }
+.bar button { font: 700 16px var(--sans); padding: 10px 18px; border-radius: 12px; border: 0; background: #2ee6b8; color: #061423; cursor: pointer; }
+.bar span { opacity: .7; }
+.pages { display: grid; gap: 28px; justify-content: center; padding: 28px 16px 60px; }
+.page { width: 210mm; height: 297mm; max-width: calc(100vw - 32px); background: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+.head { border-top: 14mm solid var(--c); padding: 8mm 12mm 6mm; border-bottom: 1.2mm dashed #c9cfdc; }
+.top { display: flex; align-items: center; gap: 7mm; }
+.letter { flex: none; width: 30mm; height: 30mm; border-radius: 7mm; background: var(--c); display: grid; place-items: center; font: 900 22mm/1 var(--sans); color: #061423; }
+.k { font: 500 3.6mm var(--mono); letter-spacing: .25em; color: #5a6380; }
+h1 { margin: 1.5mm 0 0; font-size: 13mm; line-height: 1; font-weight: 900; letter-spacing: -.02em; }
+h1 i { font-style: normal; color: #8a92aa; font-weight: 700; }
+.beam { display: flex; align-items: center; gap: 4mm; margin-top: 6mm; font: 700 5mm var(--sans); }
+.beam span { flex: 1; padding: 3mm 4mm; border-radius: 3mm; background: color-mix(in srgb, var(--c) 22%, #fff); border: .6mm solid var(--c); text-align: center; }
+.beam b { font: 900 6mm var(--sans); color: #8a92aa; }
+.ask { margin: 5mm 0 0; font: 600 5mm var(--mono); color: #26304a; }
+.zone { flex: 1; position: relative; display: grid; place-items: center; }
+.zone p { margin: 0; text-align: center; font: 800 7mm var(--sans); color: #d5dae6; }
+.zone p small { display: block; margin-top: 3mm; font: 500 4mm var(--mono); letter-spacing: .15em; }
+.foot { position: absolute; left: 12mm; right: 12mm; bottom: 6mm; display: flex; justify-content: space-between; font: 500 3.2mm var(--mono); color: #9aa2b8; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background: #fff; }
+  .bar { display: none; }
+  .pages { display: block; padding: 0; }
+  .page { box-shadow: none; max-width: none; page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">🖨 Dördünü yazdır (A4)</button><span>Problemleri ayır · post-itleri ilgili çatışmanın altına yapıştır</span></div>
+<div class="pages" id="pages"></div>
+<script>
+const C = [
+  ['A', '#2ee6b8', 'Ucuz ilaç <i>mı</i>, var olan ilaç <i>mı</i>?', 'Düşük fiyat, korunan bütçe', 'Rafta bulunan ilaç', 'Fiyat artarsa farkı kim ödemeli?'],
+  ['B', '#5ab8ff', 'Yerli üretim: bugün <i>mü</i>, yarın <i>mı</i>?', 'Hemen ithal et', 'Kendin üret', 'Hangi ilaçlar önce yerli olmalı?'],
+  ['C', '#ffd35a', 'Raftaki kutu: dağıtım <i>ve</i> şeffaflık', 'Ticari sır, serbest piyasa', 'Kamunun bilme hakkı', 'Kıt bir ilaç en adil nasıl paylaştırılır?'],
+  ['D', '#ff5a6e', 'Yeni ilaçlar: yenilik <i>mi</i>, bütçe <i>mi</i>?', 'En yeni tedavi herkese', 'Sürdürülebilir bütçe', 'Geri ödeme kararı nasıl hızlanır ama bütçe batmaz?'],
+];
+const only = (new URLSearchParams(location.search).get('c') || '').toUpperCase();
+document.getElementById('pages').innerHTML = C.filter(c => !only || c[0] === only).map(([l, col, t, a, b, q]) => `
+  <section class="page" style="--c:${col}">
+    <div class="head">
+      <div class="top"><div class="letter">${l}</div><div><div class="k">SAĞLIK KOMİTESİ · ÇATIŞMA ${l}</div><h1>${t}</h1></div></div>
+      <div class="beam"><span>${a}</span><b>⚖</b><span>${b}</span></div>
+      <p class="ask">→ ${q}</p>
+    </div>
+    <div class="zone"><p>Problemleri buraya yapıştır<small>AYNI OLANLAR → ÜST ÜSTE</small></p></div>
+    <div class="foot"><span>BKVEF 2026 · Sağlık Komitesi</span><span>Çatışma ${l} / 4</span></div>
+  </section>`).join('');
+</script>
+</body>
+</html>

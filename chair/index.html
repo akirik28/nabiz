@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Nabız · Başkan Paneli</title>
+<meta name="theme-color" content="#061423">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/base.css?v=4">
+<link rel="stylesheet" href="chair.css?v=20">
+<link rel="stylesheet" href="../assets/css/interact.css?v=11">
+</head>
+<body>
+<canvas id="grid-bg" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- PIN gate -->
+<div class="gate" id="gate">
+  <form class="gate-box" id="gate-form" autocomplete="off">
+    <div class="g-logo">NABIZ</div>
+    <p class="mono kicker">Başkan paneli · Sağlık Komitesi</p>
+    <label class="sr" for="pin">Başkan PIN’i</label>
+    <input id="pin" class="pin" type="password" inputmode="text" placeholder="• • • • • • • •" autocomplete="off" maxlength="32" required>
+    <button class="btn solid" type="submit">Paneli aç 💓</button>
+    <p class="gate-err mono" id="gate-err"></p>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside class="rail">
+    <div class="r-brand">NABIZ<small class="mono">BAŞKAN</small></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="steps" class="on"><i>▶️</i><span>Canlı adımlar</span></button>
+      <button data-tab="broadcast"><i>📡</i><span>Duyuru</span></button>
+      <button data-tab="energy"><i>💓</i><span>Enerji &amp; değerlendirme</span></button>
+      <button data-tab="timer"><i>⏱</i><span>Süre</span></button>
+      <button data-tab="groups"><i>🃏</i><span>Gruplar</span></button>
+      <button data-tab="board"><i>🏦</i><span>Fikir panosu</span></button>
+      <button data-tab="crisis"><i>📦</i><span>Kriz oyunu</span></button>
+      <button data-tab="roster" data-private><i>👥</i><span>Delegeler</span></button>
+      <button data-tab="plan" data-private><i>🗓</i><span>Plan</span></button>
+      <a class="qr-link" href="../qr/" target="_blank" rel="noopener"><i>📱</i><span>QR ekranı ↗</span></a>
+    </nav>
+    <div class="r-board">
+      <div class="rb-h mono">📺 Tahtada <a href="../?board=1" target="_blank" rel="noopener">tahtayı aç ↗</a></div>
+      <div class="rb-seg" id="rb-seg">
+        <button data-bm="step" class="on">▶️ Adımlar</button><button data-bm="timer">⏱ Süre</button><button data-bm="groups">🃏 Gruplar</button><button data-bm="qr">📱 QR</button><button data-bm="blank">⬛ Boş</button><button data-bm="video">🎬 Video</button><button data-bm="conflict">⚖ Çatışmalar</button>
+      </div>
+      <div class="rb-vid" id="rb-vid" hidden>
+        <div class="rb-vlist" id="rb-vlist"><!-- chair.js fills this from window.NB_VIDEOS --></div>
+        <div class="rb-vctl"><button data-c="play" title="Oynat">▶</button><button data-c="pause" title="Duraklat">⏸</button><button data-c="restart" title="Baştan">⟲</button></div>
+      </div>
+      <div class="rb-vid" id="rb-cf" hidden>
+        <div class="rb-vlist rb-cfl" id="rb-cfl"><!-- chair.js fills this from window.NB_CONFLICTS --></div>
+      </div>
+    </div>
+    <div class="r-energy mono" id="r-energy" hidden>💓 Ölçer açık · <b>0</b></div>
+    <div class="r-state mono" id="r-state"><i class="dot"></i><span>Ekranlar serbest</span></div>
+  </aside>
+
+  <button class="pm-btn" id="pm-btn" type="button" aria-pressed="true"><i></i><span></span></button>
+  <main class="stage">
+
+    <!-- ===== LIVE STEPS ===== -->
+    <section class="pane on" data-pane="steps">
+      <header class="p-head"><h1>Canlı adımlar</h1><p>Delegeler sadece senin açtığın adımı görür. Sonraki adımı açmak için → tuşuna bas ya da büyük düğmeyi basılı tut.</p></header>
+      <div class="qbar" id="qbar" aria-label="Hızlı kontroller">
+        <a class="qb qb-board" href="../?board=1" target="_blank" rel="noopener"><i>📺</i><span>Tahtayı aç</span><small class="mono">yeni sekmede</small></a>
+        <button class="qb" type="button" data-qb="prev"><i>⏮</i><span>Önceki adım</span><small class="mono">geri al</small></button>
+        <button class="qb qb-next" type="button" data-qb="next"><i>⏭</i><span>Sonraki adım</span><small class="mono">herkese aç</small></button>
+        <button class="qb" type="button" data-qb="step"><i>▶️</i><span>Tahtada adım</span><small class="mono">kurallar</small></button>
+        <button class="qb" type="button" data-qb="video"><i>🎬</i><span>Tahtada video</span><small class="mono">listeden seç</small></button>
+        <button class="qb" type="button" data-qb="timer"><i>⏱</i><span>Süre</span><small class="mono">tahtada sayaç</small></button>
+        <button class="qb" type="button" data-qb="groups"><i>🃏</i><span>Gruplar</span><small class="mono">karıştır</small></button>
+        <button class="qb" type="button" data-qb="qr"><i>📱</i><span>QR</span><small class="mono">tahtada göster</small></button>
+      </div>
+      <div class="ls-top">
+        <div class="ls-now" id="ls-now">
+          <span class="mono kicker" id="ls-meta">Şu an her ekranda</span>
+          <h2 id="ls-title">—</h2>
+          <p class="mono muted" id="ls-since"></p>
+        </div>
+        <div class="ls-ctrl">
+          <button class="btn ghost big" id="ls-prev">← Geri</button>
+          <button class="btn green big" id="ls-start">▶ Başlat</button>
+          <button class="btn ghost big" id="ls-bpage" hidden>📺 Tahta: Devam →</button>
+          <button class="btn solid big" id="ls-next">Sonrakini aç →</button>
+        </div>
+      </div>
+      <div class="ls-up mono" id="ls-up" data-private></div>
+      <div class="ls-ia" id="ls-ia-wrap" hidden><div class="ls-ia-bar"><span class="mono">📊 Bu adımın canlı yanıtları</span><span><button class="btn green" id="ls-ia-go">▶ Oyunu başlat</button> <button class="btn ghost" id="ls-ia-clear">Yanıtları sil</button> <button class="btn solid" id="ls-ia-full">⛶ Projektör</button></span></div><div id="ls-ia"></div></div>
+      <div class="ls-list" id="ls-list" data-private></div>
+    </section>
+
+    <!-- ===== ENERGY METER ===== -->
+    <section class="pane" data-pane="energy" id="en-pane">
+      <header class="p-head"><h1>Enerji &amp; değerlendirme</h1><p data-private>Her telefonda yarım daire bir ölçer açılır. Delegeler sonuçları hiç görmez. Sonuçlar ve isimler sadece özel modda görünür — sağ üstteki düğmeyle değiştir.</p></header>
+      <div class="en-ctl">
+        <div><span class="mono kicker">Durum</span><h2 id="en-state">—</h2></div>
+        <input id="en-label" maxlength="60" placeholder="Kendine not (isteğe bağlı) — örn. öğle arasından sonra">
+        <button class="btn solid big" id="en-open">💓 Her telefonda aç</button>
+        <button class="btn pink big" id="en-close" hidden>Kapat</button>
+      </div>
+      <div class="en-ctl en-dbc">
+        <div><span class="mono kicker">Değerlendirme</span><h2>🗣 Her telefonda 1–5</h2></div>
+        <input id="db-q" maxlength="140" placeholder="Soru — Bugün senin için nasıldı?">
+        <button class="btn big db-open" id="db-open">🗣 Değerlendirmeyi aç</button>
+      </div>
+      <div class="en-proj" data-public-only>
+        <div class="en-proj-ic">💓</div>
+        <h2 id="en-proj-t">Telefonunu al — enerjin ne durumda?</h2>
+        <p class="mono" id="en-proj-n"></p>
+      </div>
+      <div class="en-grid" data-private>
+        <div class="en-card">
+          <div class="en-top"><span class="mono kicker" id="en-which">—</span><span class="mono" id="en-n">0 yanıt</span></div>
+          <svg class="en-gauge priv" viewBox="0 0 200 118" aria-hidden="true">
+            <defs><linearGradient id="enGradC" x1="20" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#ff5a6e"/><stop offset=".28" stop-color="#ff9a5a"/><stop offset=".52" stop-color="#ffd35a"/><stop offset=".76" stop-color="#5ab8ff"/><stop offset="1" stop-color="#2ee6b8"/></linearGradient></defs>
+            <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#enGradC)" opacity=".16" stroke-width="18" stroke-linecap="round"/>
+            <path id="en-arc" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke-width="18" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33"/>
+            <text id="en-avg" x="100" y="96" text-anchor="middle">—</text>
+          </svg>
+          <div class="en-bins priv" id="en-bins"></div>
+          <div class="en-binl mono"><span>🪫 0</span><span>100 💪</span></div>
+        </div>
+        <div class="en-card">
+          <div class="en-top"><span class="mono kicker">Kim ne işaretledi</span><span class="mono" id="en-pn"></span></div>
+          <div class="en-people" id="en-people"></div>
+          <p class="en-miss mono" id="en-miss"></p>
+        </div>
+        <div class="en-card">
+          <span class="mono kicker">Geçmiş (kayıtlı)</span>
+          <table class="en-hist"><thead><tr><th>Ne zaman</th><th>Not</th><th>Kişi</th><th>Ort.</th></tr></thead><tbody id="en-hist"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BROADCAST ===== -->
+    <section class="pane" data-pane="broadcast">
+      <header class="p-head"><h1>Duyuru</h1><p>Her delegenin ekranını devral. Kimse kapatamaz — sadece sen.</p></header>
+      <div class="status-card" id="status-card">
+        <div><span class="mono kicker">Şu an her ekranda</span><h2 id="st-title">Hiçbir şey — ekranlar serbest</h2><p class="mono muted" id="st-meta"></p></div>
+        <button class="btn green big" id="release" disabled>Bütün ekranları serbest bırak</button>
+      </div>
+      <div class="presets">
+        <article class="preset" data-kind="gather" style="--c:#2ee6b8">
+          <div class="pr-ic">🧲</div><h3>Toplanın</h3>
+          <label class="mono">Buluşma saati <input type="time" id="gather-time"></label>
+          <button class="btn solid send">Gönder</button>
+        </article>
+        <article class="preset" data-kind="break" style="--c:#ffd35a">
+          <div class="pr-ic">⏰</div><h3>Mola</h3><p class="muted">“Mola bitti — yerlerinize!” + ses.</p>
+          <button class="btn volt send">Gönder</button>
+        </article>
+        <article class="preset" data-kind="phones" style="--c:#ff5a6e">
+          <div class="pr-ic">📵</div><h3>Telefonlar kapalı</h3><p class="muted">“Telefonlar kapalı. Gözler başkanda.” + ses.</p>
+          <button class="btn pink send">Gönder</button>
+        </article>
+        <article class="preset" data-kind="lock" style="--c:#a98bff">
+          <div class="pr-ic">🔒</div><h3>Ekranları kilitle</h3><p class="muted">Sessiz. “Gözler başkanda”.</p>
+          <button class="btn send" style="--c:#a98bff">Kilitle</button>
+        </article>
+        <article class="preset wide" data-kind="custom" style="--c:#5ab8ff">
+          <div class="pr-ic">✍️</div><h3>Özel mesaj</h3>
+          <input id="c-title" maxlength="140" placeholder="Büyük yazı (örn. SON 5 DAKİKA)">
+          <input id="c-body" maxlength="400" placeholder="Küçük yazı (isteğe bağlı)">
+          <label class="mono">Saat (isteğe bağlı) <input type="time" id="c-time"></label>
+          <button class="btn send" style="--c:#5ab8ff">Gönder</button>
+        </article>
+      </div>
+      <p class="mono muted small">Delegelerde site açık olmalı (sekme arka planda olabilir — geri döndüklerinde yakalar). Ses, ancak bir kez “nabzı başlat”a dokunduktan sonra çalar.</p>
+    </section>
+
+    <!-- ===== TIMER ===== -->
+    <section class="pane" data-pane="timer">
+      <header class="p-head"><h1>Süre</h1><p>Tahtaya yansıt. Son 2 dakika = uyarı.</p></header>
+      <div class="timer" id="timer">
+        <svg viewBox="0 0 400 400" aria-hidden="true"><circle class="t-track" cx="200" cy="200" r="180"/><circle class="t-run" id="t-run" cx="200" cy="200" r="180"/></svg>
+        <div class="t-mid"><div class="t-label mono" id="t-label">GRUPLA YAZIM</div><div class="t-time mono" id="t-time">20:00</div><div class="t-sub mono" id="t-sub">hazır</div></div>
+      </div>
+      <div class="t-ctrl">
+        <div class="seg" id="t-presets">
+          <button data-m="10" data-l="BEYİN FIRTINASI">10</button><button data-m="3" data-l="GRUPLARA AYRILIN">3</button>
+          <button data-m="20" data-l="GRUPLA YAZIM" class="on">20</button><button data-m="12" data-l="BANKA · HASTANE · MEZARLIK">12</button>
+          <button data-m="5" data-l="MOLA">5</button><button data-m="1.5" data-l="SUNUM · 90 sn">1.5</button>
+        </div>
+        <div class="t-btns"><button class="btn solid big" id="t-go">Başlat</button><button class="btn ghost" id="t-reset">Sıfırla</button><button class="btn ghost" id="t-plus">+1 dk</button><button class="btn ghost fs" data-fs="timer">⛶ Tam ekran</button></div>
+      </div>
+    </section>
+
+    <!-- ===== GROUPS ===== -->
+    <section class="pane" data-pane="groups">
+      <header class="p-head"><h1>Rastgele gruplar</h1><p>A/B/C/D kartlarını karıştır. Her turda yeni bir karışım.</p></header>
+      <div class="g-in">
+        <textarea data-private id="g-names" rows="4" placeholder="Delege isimleri, her satıra bir isim ya da virgülle (bu cihazda saklanır)"></textarea>
+        <div class="g-side">
+          <p class="mono muted" id="g-rule"></p>
+          <button class="btn volt big" id="g-shuffle">Karıştır 🔀</button>
+          <button class="btn solid" id="g-balanced">⚖ Dengeli gruplar</button>
+          <button class="btn ghost fs" data-fs="groups-out">⛶ Tam ekran</button>
+        </div>
+      </div>
+      <div class="g-out" id="groups-out"></div>
+    </section>
+
+    <!-- ===== BOARD ===== -->
+    <section class="pane" data-pane="board">
+      <header class="p-head"><h1>Banka · Hastane · Mezarlık</h1><p>Her fikri bir kutuya sürükle. Hastanedekiler bir sonraki tura geçer.</p></header>
+      <form class="b-add" id="b-add"><input id="b-text" maxlength="160" placeholder="Bir fikir / madde yaz ve Enter’a bas"><select id="b-grp"><option>A</option><option>B</option><option>C</option><option>D</option></select><button class="btn solid">Ekle</button></form>
+      <div class="board" id="board">
+        <div class="col inbox" data-col="inbox"><h3>📥 Yeni <span class="n"></span></h3><div class="drop"></div></div>
+        <div class="col bank" data-col="bank"><h3>🏦 Banka <span class="n"></span></h3><div class="drop"></div></div>
+        <div class="col hosp" data-col="hosp"><h3>🏥 Hastane <span class="n"></span></h3><div class="drop"></div></div>
+        <div class="col grave" data-col="grave"><h3>⚰️ Mezarlık <span class="n"></span></h3><div class="drop"></div></div>
+      </div>
+      <div class="b-foot"><span class="mono muted" id="b-round">1. tur</span><button class="btn ghost" id="b-next">Sonraki tur → Hastanedekiler “Yeni”ye</button><button class="btn ghost fs" data-fs="board">⛶ Tam ekran</button><button class="btn ghost pink" id="b-clear">Panoyu temizle</button></div>
+    </section>
+
+    <!-- ===== CRISIS GAME (capacity game; texts come from chair.js / window.NB_CRISIS) ===== -->
+    <section class="pane" data-pane="crisis">
+      <header class="p-head"><h1 id="gc-h1">İlaç Krizi: Stok</h1><p id="gc-sub">Projektör paneli. Gizli talepleri gir, sonra göster.</p></header>
+      <div class="gc" id="gc">
+        <div class="gc-top">
+          <div class="gc-round mono"><b id="gc-r">1</b>. TUR</div>
+          <div class="gc-cap mono">STOK <b id="gc-capv">100</b> <span class="gc-unit">kutu</span></div>
+        </div>
+        <div class="gc-bar" id="gc-bar">
+          <span class="seg-t" id="gc-t"></span><span class="seg-c" id="gc-c"></span>
+          <i class="gc-line" id="gc-line"></i>
+          <div class="gc-read mono" id="gc-read">0 kutu</div>
+        </div>
+        <div class="gc-in">
+          <label style="--c:#2ee6b8"><span id="gc-tl">Hastane istiyor</span><input type="number" id="gc-tin" min="0" max="200" inputmode="numeric" placeholder="kutu"></label>
+          <label style="--c:#ffd35a"><span id="gc-cl">Eczane istiyor</span><input type="number" id="gc-cin" min="0" max="200" inputmode="numeric" placeholder="kutu"></label>
+          <button class="btn pink big" id="gc-reveal">Göster 💥</button>
+        </div>
+        <div class="gc-events" id="gc-events">
+          <span class="mono muted">Stok olayları</span>
+          <button data-d="-15">🚢 Gümrükte takıldı −15</button><button data-d="-10">🏭 Üretim durdu −10</button>
+          <button data-d="10">📦 Yeni sevkiyat +10</button><button data-d="20">🤝 Acil ithalat +20</button><button data-d="0" data-reset>↺ 100</button>
+        </div>
+        <div class="gc-score" id="gc-score"></div>
+        <div class="gc-foot"><button class="btn ghost" id="gc-next">Sonraki tur →</button><button class="btn ghost fs" data-fs="gc">⛶ Tam ekran</button><button class="btn ghost pink" id="gc-new">Yeni oyun</button></div>
+      </div>
+    </section>
+
+    <!-- ===== DELEGATES (roster) + RESET ===== -->
+    <section class="pane" data-pane="roster" data-private>
+      <header class="p-head"><h1>Delegeler</h1><p>Delege listesini yapıştır — her satıra bir isim. Kaydedince telefonlardaki “Sen kimsin?” listesi, gruplar ve enerji ölçerdeki “kim göndermedi” bu listeyi kullanır.</p></header>
+      <div class="ro-grid">
+        <div class="ro-card">
+          <label class="mono kicker" for="ro-names">Delege listesi</label>
+          <textarea id="ro-names" rows="14" spellcheck="false" placeholder="Ayşe Yılmaz&#10;Mehmet Demir&#10;Zeynep Kaya&#10;…"></textarea>
+          <div class="ro-bar">
+            <span class="mono muted" id="ro-count">0 isim</span>
+            <button class="btn ghost" id="ro-load" type="button">↻ Kayıtlı listeyi getir</button>
+            <button class="btn solid big" id="ro-save" type="button">💾 Listeyi kaydet</button>
+          </div>
+          <p class="mono ro-msg" id="ro-msg"></p>
+        </div>
+        <div class="ro-card ro-danger">
+          <span class="mono kicker">Dikkat · geri alınamaz</span>
+          <h2>Her şeyi sıfırla</h2>
+          <p>Bütün yanıtlar, “İki Doğru Bir Yalan” cümleleri ve enerji / değerlendirme turları silinir. Ekran kilidi kalkar, oyunlar kapanır, adımlar 1. adıma döner, tahta adım moduna geçer.</p>
+          <p class="muted">Delege listesi ve telefon numaraları silinmez.</p>
+          <button class="btn pink big" id="ro-reset" type="button">🗑 Her şeyi sıfırla</button>
+          <p class="mono ro-msg" id="ro-rmsg"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PLAN ===== -->
+    <section class="pane" data-pane="plan" data-private>
+      <header class="p-head"><h1>Günün planı</h1><p id="pl-sub">Bunu sadece sen görürsün.</p></header>
+      <div class="pl-days" id="pl-days"></div>
+      <div class="pl-now" id="pl-now"></div>
+      <div class="pl-blocks" id="pl-blocks"></div>
+      <div class="pl-cut">
+        <div><h3>✂️ Kısaltma sırası</h3><ol id="pl-cut"></ol></div>
+        <div><h3>🛡 Asla kısaltma</h3><ul id="pl-never"></ul></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="gc-blackout" id="gc-blackout"><b id="gc-bo-t">STOK BİTTİ</b><span class="mono" id="gc-bo-s">TOPLAM TALEP STOĞU AŞTI</span></div>
+
+<script>window.GL_BASE = '../';</script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/supabase.js"></script>
+<script src="../assets/js/config.js?v=2"></script>
+<script src="../assets/js/fx.js?v=5"></script>
+<script src="../assets/js/alert.js?v=5"></script>
+<script src="../assets/js/content.js?v=3"></script>
+<script src="../assets/js/steps.js?v=26"></script>
+<script src="../assets/js/interact.js?v=14"></script>
+<script src="plan.js?v=2"></script>
+<script src="energy.js?v=7"></script>
+<script src="chair.js?v=22"></script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>window.GL_BOARD = /[?&]board\b/.test(location.search); if (window.GL_BOARD) document.documentElement.classList.add('board');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nabız · Sağlık Komitesi · BKVEF 2026</title>
+<meta name="description" content="Nabız — BJK Kabataş Vakfı Eğitim Forumu 2026 Sağlık Komitesi'nin merkezi: konu, anahtar kavramlar, oyunlar, videolar ve AKT yazımı.">
+<meta name="theme-color" content="#061423">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/css/fonts.css?v=nb2">
+<link rel="stylesheet" href="assets/css/base.css?v=nb2">
+<link rel="stylesheet" href="assets/css/site.css?v=nb2">
+<link rel="stylesheet" href="assets/css/interact.css?v=nb2">
+</head>
+<body>
+<canvas id="grid-bg" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><span></span></div>
+
+<!-- ============ GİRİŞ: nabzı başlat (canlı çağrılar için sesi açar) ============ -->
+<div id="splash" class="splash">
+  <div class="sp-core">
+    <div class="sp-meter mono"><span id="sp-pct">000</span><small>BPM</small></div>
+    <button id="plug" class="plug" aria-label="Nabız'ı başlat ve gir">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56S8 41 8 23a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 18-24 33-24 33z"/></svg>
+    </button>
+    <p class="sp-hint mono">nabzı başlatmak için dokun</p>
+    <p class="sp-sub">Sesini aç — chair seni bu ekrandan çağırabilir.</p>
+  </div>
+</div>
+
+<!-- ============ ÜST ÇUBUK ============ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#" aria-label="Nabız">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 17h7l3-7 5 14 4-10 2 3h7" /><circle cx="16" cy="16" r="3.2" style="opacity:0"/></svg>
+    <span>NABIZ</span>
+  </a>
+  <span class="day-chip mono" id="day-chip"></span>
+  <span class="live chip"><i class="dot"></i><span id="live-txt">CANLI</span></span>
+  <button class="steps-btn" id="steps-btn" aria-label="Tüm adımlar" aria-expanded="false"><span class="mono" id="step-count">01/47</span><i></i><i></i><i></i></button>
+</header>
+
+<!-- ============ SAHNE: her seferinde tek adım ============ -->
+<main class="stage" id="stage">
+  <article class="step" id="step" aria-live="polite">
+    <div class="st-meta mono"><span id="st-day"></span><span id="st-time"></span><span id="st-num"></span></div>
+    <div class="st-kind mono" id="st-kind"></div>
+    <h1 class="st-title" id="st-title"></h1>
+    <ol class="st-rules" id="st-rules"></ol>
+    <div class="st-timer" id="st-timer"><div class="stt-bar"><span id="stt-fill"></span></div><span class="mono" id="stt-txt"></span></div>
+    <div class="st-content" id="st-content"></div>
+    <div class="st-ia" id="st-ia" hidden></div>
+  </article>
+</main>
+
+<nav class="stepnav" aria-label="Adım gezinmesi">
+  <button class="sn-btn" id="sn-prev" aria-label="Önceki adım">←</button>
+  <button class="sn-live mono" id="sn-live">● Canlı adıma dön</button>
+  <button class="sn-btn" id="sn-next" aria-label="Sonraki adım">→</button>
+</nav>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dr-head"><b>Yolculuk</b><button class="dr-x" id="dr-x" aria-label="Kapat">×</button></div>
+  <div class="dr-list" id="dr-list"></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="unlock" id="unlock" aria-hidden="true"><span class="mono">ADIM AÇILDI</span><b id="unlock-n">01</b></div>
+<div class="blackout" id="blackout" aria-hidden="true"><b>İLAÇ YOK</b></div>
+
+<template id="tpl-welcome">
+  <div class="wel">
+    <h2 class="hero-title" data-hero>NABIZ</h2>
+    <p class="hero-sub"><b>Sağlık Komitesi</b> — BJK Kabataş Vakfı Eğitim Forumu 2026</p>
+    <p class="hero-q">Reçete elinde, eczane karşında… ama ilaç yok.<br><span class="hl">İlaç neden yok — ve ne yapabiliriz?</span></p>
+    <div class="stats">
+      <div class="stat"><b data-count="4">0</b><span>gün</span></div>
+      <div class="stat"><b data-count="6">0</b><span>video</span></div>
+      <div class="stat"><b data-count="4">0</b><span>uzman grubu</span></div>
+      <div class="stat"><b data-count="1">0</b><span>karar taslağı</span></div>
+    </div>
+    <div class="chair-card tilt reveal-up">
+      <div class="cc-avatar" aria-hidden="true"><span>AK</span><i></i></div>
+      <div>
+        <div class="mono kicker">Komite başkanların</div>
+        <h3>Ada Sarp Kırık &amp; Asya Aynalı</h3>
+        <p>Sağlık Komitesi başkanları. Ne zaman olursa sor — işimiz tam olarak bu.</p>
+      </div>
+    </div>
+  </div>
+  <div class="days" style="margin-top:22px">
+    <article class="day tilt" data-date="2026-11-27">
+      <div class="day-top mono"><span>1. GÜN · CUMA 27 KASIM</span><em class="now-pill">ŞİMDİ</em></div>
+      <h3>Tanışma</h3>
+      <p class="day-phase">Ben → Sen → Çatışma → Biz</p>
+      <ul class="slots mono">
+        <li><b>16:20</b> Komite oryantasyonu</li>
+        <li><b>17:35</b> Kayıp Kutu + en çok kim sorumlu?</li>
+        <li><b>19:00</b> Gün biter</li>
+      </ul>
+      <div class="day-bar"><span></span></div>
+    </article>
+    <article class="day tilt" data-date="2026-11-28">
+      <div class="day-top mono"><span>2. GÜN · CUMARTESİ 28 KASIM</span><em class="now-pill">ŞİMDİ</em></div>
+      <h3>Komite Çalışması I</h3>
+      <p class="day-phase">Anla → Oyna → Problemler</p>
+      <ul class="slots mono">
+        <li><b>09:00</b> Açılış · 11:00 uzman semineri</li>
+        <li><b>12:45</b> Konu videosu, kavramlar, Kriz Masası</li>
+        <li><b>19:30</b> Konferans yemeği</li>
+      </ul>
+      <div class="day-bar"><span></span></div>
+    </article>
+    <article class="day tilt" data-date="2026-11-29">
+      <div class="day-top mono"><span>3. GÜN · PAZAR 29 KASIM</span><em class="now-pill">ŞİMDİ</em></div>
+      <h3>Komite Çalışması II</h3>
+      <p class="day-phase">Amaç → Çözümler → AKT</p>
+      <ul class="slots mono">
+        <li><b>09:00</b> Amaç cümlesi + işlem hükümleri</li>
+        <li><b>14:35</b> AKT yazımı + son kontrol</li>
+        <li><b>16:20</b> Genel kurul hazırlığı</li>
+      </ul>
+      <div class="day-bar"><span></span></div>
+    </article>
+    <article class="day tilt" data-date="2026-11-30">
+      <div class="day-top mono"><span>4. GÜN · PAZARTESİ 30 KASIM</span><em class="now-pill">ŞİMDİ</em></div>
+      <h3>Genel Kurul</h3>
+      <p class="day-phase">Savun → Tartış → Oyla</p>
+      <ul class="slots mono">
+        <li><b>09:00</b> Kampüse varış</li>
+        <li><b>09:30</b> Genel Kurul başlar</li>
+        <li><b>18:00</b> Kapanış</li>
+      </ul>
+      <div class="day-bar"><span></span></div>
+    </article>
+  </div>
+</template>
+<template id="tpl-program"><div></div></template>
+<template id="tpl-topic">
+  <blockquote class="topic-q reveal-up">
+    <span class="mono kicker">Sağlık Komitesi · Konu sorusu</span>
+    <p>Tüm Eczacı İşverenler Sendikası'na göre Türkiye'de <em>piyasada bulunamayan ilaç</em> sayısı yıldan yıla artmaya devam etmekte olup; ithal edilen ilaçların <b>%97'sini orijinal</b> ilaçlar oluştururken, eşdeğer ilacı bulunanların payı yalnızca <b>%3</b> seviyesindedir. Kanser, diyabet, tansiyon ilaçları dahil yüzlerce ilacın temin edilememesi <em>tedavi sürekliliğinin</em> aksayacağını ifade eder. Bu doğrultuda, vatandaşın ve ülkenin çıkarları gözetilerek <em>ilaca erişilebilirliği</em> artırmak için ne gibi çalışmalar yapılabilir?</p>
+  </blockquote>
+
+  <div class="facts" id="nb-facts">
+    <div class="fact tilt reveal-up">
+      <div class="fact-n"><span>%</span><b data-count="97">0</b><small>,7</small></div>
+      <p>2025'te ithal edilen ilaçların (değer olarak) <b>orijinal</b> ilaç payı. Eşdeğeri olanlar yalnızca <b>%2,3</b> — çoğunun "yedeği" yok.</p>
+      <span class="src mono">Kaynak: İEİS, 2025 dış ticaret verisi</span>
+    </div>
+    <div class="fact tilt reveal-up">
+      <div class="fact-n"><span>%</span><b data-count="52">0</b></div>
+      <p>İlaç avrosu (29,12 TL) piyasadaki avronun yalnızca yarısı kadar. Aradaki fark bazı ilaçları getirmeyi zararlı yapıyor.</p>
+      <span class="src mono">Kaynak: Resmî Gazete 12.03.2026 · İEİS (Ağustos 2026)</span>
+    </div>
+    <div class="fact tilt reveal-up">
+      <div class="fact-n"><span>%</span><b data-count="3">0</b></div>
+      <p>Avrupa'da onaylanan yeni ilaçlardan Türkiye'de erişilebilir olanların oranı — 36 ülke arasında <b>son sıra</b> (Avrupa ortalaması %46).</p>
+      <span class="src mono">Kaynak: EFPIA/AİFD W.A.I.T. 2025</span>
+    </div>
+  </div>
+
+  <div class="flow-explain reveal-up">
+    <h3 class="h3">Bir ilacın yolculuğu — ve koptuğu yerler</h3>
+    <ol class="chain">
+      <li><b>Etken madde</b><span>Büyük kısmı yurt dışından (özellikle Asya'dan) gelir. Bir fabrika kapanırsa zincir başından kopar.</span></li>
+      <li><b>Üretici / ithalatçı</b><span>Türkiye'de üretilir ya da hazır ithal edilir. Kâr etmiyorsa getirmeyebilir.</span></li>
+      <li><b>TİTCK: ruhsat + fiyat</b><span>Ruhsat izin verir ama rafı garanti etmez. Fiyat ilaç avrosuyla hesaplanır.</span></li>
+      <li><b>SGK: geri ödeme</b><span>SGK listesine giren ilacı devlet öder. Bütçe sınırlı.</span></li>
+      <li><b>Ecza deposu → eczane</b><span>Kıt ilaçlar kotayla dağıtılır; stok ve şeffaflık burada önemli.</span></li>
+      <li><b>Hasta</b><span>İlacı bulamazsa tedavi aksar. Son çare: yurt dışından temin.</span></li>
+    </ol>
+  </div>
+</template>
+<template id="tpl-eu">
+  <div class="eu-wrap">
+    <svg class="eu-svg" viewBox="0 0 800 460" aria-hidden="true">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#2ee6b8"/></marker>
+      </defs>
+      <path class="eu-link" d="M400 120 L 190 330" marker-end="url(#arr)"/>
+      <path class="eu-link" d="M400 120 L 610 330" marker-end="url(#arr)"/>
+      <path class="eu-link two" d="M260 380 L 540 380"/>
+      <circle class="eu-spark" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M400 120 L 190 330"/></circle>
+      <circle class="eu-spark" r="5"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M400 120 L 610 330"/></circle>
+      <circle class="eu-spark v" r="5"><animateMotion dur="3s" repeatCount="indefinite" path="M260 380 L 540 380 L 260 380"/></circle>
+    </svg>
+    <div class="eu-node n1 tilt"><span class="mono">KURALI KOYAR</span><h4>Sağlık Bakanlığı &amp; TİTCK</h4><p>Bakanlık sağlık politikasını belirler. TİTCK ilaca ruhsat verir, fiyatı onaylar, piyasayı denetler.</p></div>
+    <div class="eu-node n2 tilt"><span class="mono">PARAYI ÖDER</span><h4>SGK</h4><p>Hangi ilacın geri ödeme listesine gireceğine ve ne kadar ödeneceğine karar verir. Bütçeyi korur.</p></div>
+    <div class="eu-node n3 tilt"><span class="mono">İLACI GETİRİR</span><h4>Firmalar, depolar, eczaneler</h4><p>İlacı üretir ya da ithal eder, depolar ve hastaya ulaştırır. Türk Eczacıları Birliği (TEB) yurt dışı temini yürütür.</p></div>
+  </div>
+  <div class="tools-row">
+    <div class="tool-card reveal-up"><b>Kanun / Karar</b><p>TBMM kanun, Cumhurbaşkanı karar çıkarır (ör. ilaç fiyatlandırma kararı). Bağlayıcı ve güçlü.</p></div>
+    <div class="tool-card reveal-up"><b>Yönetmelik / Tebliğ</b><p>Bakanlık ve kurumlar ayrıntıyı düzenler (ör. fiyatlandırma tebliği, geri ödeme yönetmeliği).</p></div>
+    <div class="tool-card reveal-up"><b>Teşvik / Fon</b><p>Para davranışı değiştirir: yerli üretime, Ar-Ge'ye destek (Sanayi ve Teknoloji Bakanlığı, TÜBİTAK).</p></div>
+    <div class="tool-card reveal-up"><b>İş birliği</b><p>AB ile ortak alım, komşu ülkelerle stok paylaşımı, sektörle protokol. Esnek ama gönüllü.</p></div>
+  </div>
+</template>
+<template id="tpl-terms">
+  <div class="terms" id="terms-grid"></div>
+</template>
+<template id="tpl-conflicts">
+  <div class="conflicts">
+    <article class="conflict tilt" style="--c:#2ee6b8">
+      <div class="cf-letter">A</div>
+      <h3>Ucuz ilaç <i>mı</i>, var olan ilaç <i>mı</i>?</h3>
+      <div class="beam"><span class="l">Düşük fiyat, korunan bütçe</span><span class="pivot"></span><span class="r">Rafta bulunan ilaç</span></div>
+      <p>İlaç avrosu piyasadaki avronun altında kalınca bazı ilaçları getirmek firmaya zarar ettirir. Fiyatı artırmak erişimi kolaylaştırabilir ama faturayı SGK ya da hasta öder.</p>
+      <p class="ask mono">Sor: Fiyat artarsa farkı kim ödemeli?</p>
+    </article>
+    <article class="conflict tilt" style="--c:#5ab8ff">
+      <div class="cf-letter">B</div>
+      <h3>Yerli üretim: bugün <i>mü</i>, yarın <i>mı</i>?</h3>
+      <div class="beam"><span class="l">Hemen ithal et</span><span class="pivot"></span><span class="r">Kendin üret</span></div>
+      <p>Etken maddelerin çoğu ithal. Yerli üretim uzun vadede dışa bağımlılığı azaltır ama yıllar sürer; 2016'daki yerelleştirme politikası Dünya Ticaret Örgütü'nde Türkiye aleyhine sonuçlandı.</p>
+      <p class="ask mono">Sor: Hangi ilaçlar önce yerli olmalı?</p>
+    </article>
+    <article class="conflict tilt" style="--c:#ffd35a">
+      <div class="cf-letter">C</div>
+      <h3>Raftaki kutu: dağıtım <i>ve</i> şeffaflık</h3>
+      <div class="beam"><span class="l">Ticari sır, serbest piyasa</span><span class="pivot"></span><span class="r">Kamunun bilme hakkı</span></div>
+      <p>Kıt ilaçlar depolardan kotayla dağıtılıyor; stokçuluk ve panik alımı krizi büyütüyor. İlaç Takip Sistemi her kutuyu görüyor — bu veri ne kadar açık olmalı?</p>
+      <p class="ask mono">Sor: Kıt bir ilaç en adil nasıl paylaştırılır?</p>
+    </article>
+    <article class="conflict tilt" style="--c:#ff5a6e">
+      <div class="cf-letter">D</div>
+      <h3>Yeni ilaçlar: yenilik <i>mi</i>, bütçe <i>mi</i>?</h3>
+      <div class="beam"><span class="l">En yeni tedavi herkese</span><span class="pivot"></span><span class="r">Sürdürülebilir bütçe</span></div>
+      <p>Avrupa'da onaylanan yeni ilaçların yalnızca küçük bir kısmı Türkiye'de geri ödeme kapsamında. Bulunamayan ilaçlar yurt dışından tek tek getiriliyor — pahalı ve yavaş.</p>
+      <p class="ask mono">Sor: Geri ödeme kararı nasıl hızlanır ama bütçe batmaz?</p>
+    </article>
+  </div>
+  <p style="text-align:center;margin:18px 0 6px"><a class="btn ghost" href="conflicts/" target="_blank">🖨 4 çatışma sayfasını yazdır (post-it kâğıtları)</a></p>
+  <div class="already reveal-up">
+    <h3 class="h3">Zaten var olanlar (sıfırdan icat etme — üstüne kur)</h3>
+    <div class="ex-grid">
+      <div><b>Fiyatlandırma Kararı (Mart 2026)</b><span>İlaç avrosu = önceki yılın ortalama avro kurunun %65'i; 1 Nisan 2026'dan itibaren 29,12 TL.</span></div>
+      <div><b>Fiyatlandırma Tebliği (Ağustos 2026)</b><span>Albümin ve bazı immünoglobulinlerde fiyat iki haftada bir güncel kurla; üç yıl piyasada olmayan ilaç listeden çıkabiliyor.</span></div>
+      <div><b>İlaç Takip Sistemi + 30 gün kuralı</b><span>Her kutu karekodla izleniyor; firmalar piyasaya veremeyecekleri ilacı TİTCK'ya en az 30 gün önce bildirmeli.</span></div>
+      <div><b>Yurt dışı ilaç temini (SGK–TEB)</b><span>Türkiye'de olmayan ilaç hasta adına yurt dışından getiriliyor; Nisan 2026'da yeni usul ve esaslar geldi.</span></div>
+      <div><b>AB Kritik İlaçlar Yasası</b><span>Kritik ilaçlarda tedariki güvenceye alma ve ortak alım. Avrupa Parlamentosu 25.11.2026'da onayladı; Konsey onayı bekleniyor.</span></div>
+    </div>
+  </div>
+</template>
+<template id="tpl-game">
+  <div class="game-hero reveal-up">
+    <div class="gh-meter">
+      <div class="gh-bar"><span id="demo-fill"></span><i class="gh-cap"></i></div>
+      <div class="gh-read mono"><b id="demo-mw">0</b> / 100 kutu talep</div>
+    </div>
+    <p class="gh-txt">Rafta 100 kutu var. Talep stoku geçerse — <b class="blk">İLAÇ YOK</b>. Hastalar eli boş döner, herkes kaybeder. Her kriz kartında takımınız bir karar verir; komite en adil kararı seçer.</p>
+    <button class="btn pink" id="demo-btn">Krizi dene 💊</button>
+  </div>
+  <div class="roles">
+    <div class="role tilt reveal-up" style="--c:#2ee6b8"><span class="mono">BÜTÇEYİ TUTAR</span><h4>SGK</h4><p>Milyonlarca kişinin ilacını öder. Bütçe sınırlı; her zam onun cebinden çıkar.</p></div>
+    <div class="role tilt reveal-up" style="--c:#5ab8ff"><span class="mono">İLACI GETİRİR</span><h4>İlaç firması</h4><p>Üretir ya da ithal eder. Zarar ederse getirmeyi bırakabilir; ama itibarı da önemli.</p></div>
+    <div class="role tilt reveal-up" style="--c:#ffd35a"><span class="mono">DAĞITIR</span><h4>Depo &amp; eczaneler</h4><p>Hastaya en yakın halka. Kıt ilacı kime vereceğine her gün karar verir.</p></div>
+    <div class="role tilt reveal-up" style="--c:#ff5a6e"><span class="mono">SES ÇIKARIR</span><h4>Hasta derneği</h4><p>Hastaların sesi. Kamuoyu baskısı kurabilir, mahkemeye gidebilir.</p></div>
+  </div>
+</template>
+<template id="tpl-work">
+  <div class="cycle-wrap">
+    <div class="cycle" id="cycle">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <circle class="cy-track" cx="200" cy="200" r="150"/>
+        <circle class="cy-run" id="cy-run" cx="200" cy="200" r="150"/>
+      </svg>
+      <div class="cy-step s1"><b>1</b><span>Birlikte beyin fırtınası</span><em class="mono">10 dk</em></div>
+      <div class="cy-step s2"><b>2</b><span>Rastgele gruplar (kartla)</span><em class="mono">3 dk</em></div>
+      <div class="cy-step s3"><b>3</b><span>Gruplarda yaz</span><em class="mono">20 dk</em></div>
+      <div class="cy-step s4"><b>4</b><span>Sun + ayır</span><em class="mono">12 dk</em></div>
+      <div class="cy-center"><span class="mono">BİR TUR</span><b>45</b><span class="mono">DAKİKA</span></div>
+    </div>
+    <div class="bhg">
+      <div class="bhg-card tilt" style="--c:#2ee6b8"><div class="bhg-ic">🏦</div><h4>Banka</h4><p>Olduğu gibi iyi. Saklıyoruz.</p></div>
+      <div class="bhg-card tilt" style="--c:#ffd35a"><div class="bhg-ic">🏥</div><h4>Hastane</h4><p>İyi fikir, tedavi lazım. Sonraki tura gider.</p></div>
+      <div class="bhg-card tilt" style="--c:#ff5a6e"><div class="bhg-ic">🪦</div><h4>Mezarlık</h4><p>İşe yaramıyor. Gönül koymadan bırakıyoruz.</p></div>
+    </div>
+  </div>
+  <div class="steps reveal-up">
+    <div><span class="mono">01</span>Problemler</div><i></i>
+    <div><span class="mono">02</span>Giriş hükümleri</div><i></i>
+    <div><span class="mono">03</span>Amaç cümlesi</div><i></i>
+    <div><span class="mono">04</span>Çözümler</div><i></i>
+    <div><span class="mono">05</span>İşlem hükümleri</div><i></i>
+    <div><span class="mono">06</span>AKT</div>
+  </div>
+</template>
+<template id="tpl-bhg"><div class="bhg-solo"><div class="bhg">
+      <div class="bhg-card tilt" style="--c:#2ee6b8"><div class="bhg-ic">🏦</div><h4>Banka</h4><p>Olduğu gibi iyi. Saklıyoruz.</p></div>
+      <div class="bhg-card tilt" style="--c:#ffd35a"><div class="bhg-ic">🏥</div><h4>Hastane</h4><p>İyi fikir, tedavi lazım. Sonraki tura gider.</p></div>
+      <div class="bhg-card tilt" style="--c:#ff5a6e"><div class="bhg-ic">🪦</div><h4>Mezarlık</h4><p>İşe yaramıyor. Gönül koymadan bırakıyoruz.</p></div>
+    </div></div></template>
+<template id="tpl-anatomy"><div class="reso-anatomy">
+    <div class="ra tilt reveal-up"><span class="mono">AMAÇ CÜMLESİ</span><p>"Beşiktaş Kabataş Vakfı Eğitim Forumu, … amaçlamaktadır." Tek paragraf, basit ve tam cümleler. Komitenin duruşunu ve yönünü söyler.</p></div>
+    <div class="ra tilt reveal-up"><span class="mono">GİRİŞ HÜKÜMLERİ</span><p>Problemler: 1., 2., 3. … Her biri veri + kaynak içerir ve fiille biter: <i>…vurgulayarak, …belirterek, …altını çizerek, …üzüntüyle not ederek,</i></p></div>
+    <div class="ra tilt reveal-up"><span class="mono">İŞLEM HÜKÜMLERİ</span><p>Çözümler: KİM + NEDEN + NASIL + NE: "<i>TİTCK tarafından … amacıyla … kurulmasını,</i>" Her biri bir giriş hükmüne cevap verir.</p></div>
+  </div>
+</template>
+<template id="tpl-lego"><div class="lego reveal-up" id="lego">
+    <h3 class="h3">Lego yapıcı <span class="mono muted">— parçalara dokun</span></h3>
+    <div class="lego-row">
+      <div class="lego-col" data-k="kim"><span class="mono">KİM?</span></div>
+      <div class="lego-col" data-k="neden"><span class="mono">NEDEN?</span></div>
+      <div class="lego-col" data-k="nasil"><span class="mono">NASIL?</span></div>
+      <div class="lego-col" data-k="ne"><span class="mono">NE?</span></div>
+    </div>
+    <div class="lego-out" id="lego-out" aria-live="polite"></div>
+    <button class="btn volt" id="lego-shuffle">Karıştır 💊</button>
+  </div>
+
+  <div class="verbs reveal-up">
+    <h3 class="h3">İşe yarayan fiil sonları</h3>
+    <div class="verb-cloud" id="verbs"></div>
+  </div>
+</template>
+<template id="tpl-check"><div class="check reveal-up" id="checklist">
+    <h3 class="h3">Son kontrol (teslim etmeden önce)</h3>
+    <div class="check-cols">
+      <div><h4 class="mono">1 · İÇERİK</h4>
+        <label><input type="checkbox">Her problemin bir giriş hükmü var</label>
+        <label><input type="checkbox">Her işlem hükmü bir problemi çözüyor</label>
+        <label><input type="checkbox">Her işlem hükmünde KİM belli</label>
+        <label><input type="checkbox">Aktörün yetkisi o işi yapmaya yetiyor</label>
+      </div>
+      <div><h4 class="mono">2 · DİL</h4>
+        <label><input type="checkbox">Giriş hükümleri fiille bitiyor (…vurgulayarak,)</label>
+        <label><input type="checkbox">İşlem hükümleri -masını/-mesini ile bitiyor</label>
+        <label><input type="checkbox">Kısaltmalar ilk geçişte açık yazıldı</label>
+        <label><input type="checkbox">Kısa ve net cümleler, yazım denetimi yapıldı</label>
+      </div>
+      <div><h4 class="mono">3 · FORMAT</h4>
+        <label><input type="checkbox">Hükümler genelden özele sıralı</label>
+        <label><input type="checkbox">Alt maddeler (i., ii. / a., b.) tutarlı</label>
+        <label><input type="checkbox">Her veri için kaynak linki var</label>
+        <label><input type="checkbox">Hazırlayanlar listesi alfabetik ve doğru</label>
+      </div>
+    </div>
+    <div class="check-meter"><span id="check-fill"></span></div>
+    <p class="mono muted" id="check-txt">0 / 12 tamam</p>
+  </div>
+</template>
+<template id="tpl-ga">
+  <div class="ga-line" id="ga-line">
+    <div class="gl-seg" style="--w:1;--c:#7d93ad"><b>1'</b><span>Okuma süresi</span></div>
+    <div class="gl-seg" style="--w:3;--c:#2ee6b8"><b>3'</b><span>Savunma konuşması</span></div>
+    <div class="gl-seg" style="--w:2;--c:#5ab8ff"><b>2'</b><span>Cevap konuşması</span></div>
+    <div class="gl-seg" style="--w:5;--c:#ff5a6e"><b>Turlar</b><span>Açık tartışma · kısa noktalar</span></div>
+    <div class="gl-seg" style="--w:2;--c:#ffd35a"><b>2'</b><span>Toparlama</span></div>
+    <div class="gl-seg" style="--w:1;--c:#f4fbff"><b>✓</b><span>Oylama</span></div>
+  </div>
+  <p class="mono muted" style="text-align:center;margin:10px 0 0">Süreler örnektir — kesin kuralları oturum başkanı açıklar.</p>
+  <div class="ga-tips">
+    <div class="tool-card reveal-up"><b>Doğrudan cevap</b><p>Son noktaya hemen cevap vermek istediğinde kartını kaldır. Genelde tartışma başına sınırlı hakkın olur — iyi kullan.</p></div>
+    <div class="tool-card reveal-up"><b>Diğer komitelere sor</b><p>Diğer komitelerin AKT'leri için de sorular hazırlıyoruz. İyi soru kısa ve nettir.</p></div>
+    <div class="tool-card reveal-up"><b>Zamanında ol</b><p>09:00'da kampüste. Konuşmacılar: konuşma çıktısı ve su yanında.</p></div>
+  </div>
+</template>
+
+<script src="assets/js/motion.js"></script>
+<script src="assets/js/supabase.js"></script>
+<script src="assets/js/config.js?v=nb2"></script>
+<script src="assets/js/fx.js?v=nb2"></script>
+<script src="assets/js/alert.js?v=nb2"></script>
+<script src="assets/js/energy.js?v=nb2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="assets/js/content.js?v=nb2"></script>
+<script src="assets/js/board.js?v=nb2"></script>
+<script src="assets/js/steps.js?v=nb2"></script>
+<script src="assets/js/interact.js?v=nb2"></script>
+<script src="assets/js/site.js?v=nb2"></script>
+</body>
+</html>
