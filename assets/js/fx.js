@@ -10,7 +10,16 @@
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const gap = opts.gap || 150;
-    let w, h, dpr, lanes = [], sweeps = [], boost = 0, raf = 0;
+    let w, h, dpr, lanes = [], sweeps = [], boost = 0, raf = 0, sprites = [], helices = [], ripples = [], T = 0;
+    const KINDS = ['capsule', 'capsule', 'pill', 'cross', 'cross', 'cell', 'mol', 'heart', 'drop'];
+    const SPR_A = opts.spriteAlpha || (window.GL_BOARD ? .26 : .28);
+    function mkSprite(anyY) {
+      const k = KINDS[Math.floor(Math.random() * KINDS.length)];
+      const depth = rnd(.45, 1.15);
+      return { k, x: rnd(-40, w + 40), y: anyY ? rnd(-40, h + 40) : h + rnd(40, 160), vx: rnd(-.12, .12), vy: -rnd(.12, .38) * depth,
+        r: rnd(0, 6.28), vr: rnd(-.006, .006), s: rnd(14, 32) * depth, a: SPR_A * rnd(.55, 1.1) * depth, ph: rnd(0, 6.28),
+        c: k === 'cross' || k === 'mol' ? colors[0] : k === 'heart' || k === 'drop' || k === 'cell' ? colors[2] : (Math.random() < .5 ? colors[0] : colors[1]) };
+    }
     const colors = opts.colors || ['#2ee6b8', '#5ab8ff', '#ff5a6e'];
     const rnd = (a, b) => a + Math.random() * (b - a);
     const hash = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -38,6 +47,10 @@
       const n = Math.max(3, Math.round(h / gap));
       lanes = Array.from({ length: n }, (_, i) => ({ y: (i + .5) * h / n + rnd(-gap * .15, gap * .15), P: rnd(380, 720), off: rnd(0, 2000), v: rnd(.25, .55), A: rnd(16, 30), p: rnd(.3, .65), seed: (i + 1) * 131 }));
       sweeps = sweeps.filter(s => lanes.includes(s.L));
+      const want = Math.round(Math.min(40, Math.max(12, w * h / 42000)) * (opts.sprites || 1));
+      while (sprites.length < want) sprites.push(mkSprite(true));
+      sprites.length = Math.min(sprites.length, want);
+      helices = [{ x: w * rnd(.03, .1), y: h * .5, len: Math.min(560, h * .8), v: rnd(.01, .02) }, { x: w * rnd(.9, .97), y: h * .45, len: Math.min(480, h * .7), v: rnd(.012, .022) }];
       if (reduce) draw();
     }
     function trace(L, x0, x1) {
@@ -49,11 +62,59 @@
       const L = lanes[Math.floor(Math.random() * lanes.length)];
       sweeps.push({ L, x: -20, speed: rnd(2.6, 5), len: rnd(200, 380), c: colors[Math.random() < .7 ? 0 : (Math.random() < .6 ? 1 : 2)] });
     }
+    function rr(x, y, ww, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + ww, y, x + ww, y + hh, r); ctx.arcTo(x + ww, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + ww, y, r); ctx.closePath(); }
+    function heartPath(z) { ctx.beginPath(); ctx.moveTo(0, z * .35); ctx.bezierCurveTo(-z * 1.1, -z * .35, -z * .5, -z * 1.05, 0, -z * .45); ctx.bezierCurveTo(z * .5, -z * 1.05, z * 1.1, -z * .35, 0, z * .35); ctx.closePath(); }
+    function drawSprite(p) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = p.a; ctx.strokeStyle = p.c; ctx.fillStyle = p.c; ctx.lineWidth = 1.6;
+      const z = p.s;
+      if (p.k === 'capsule') {
+        rr(-z, -z * .42, z * 2, z * .84, z * .42); ctx.stroke();
+        ctx.save(); ctx.clip(); ctx.globalAlpha = p.a * .55; ctx.fillRect(-z, -z, z, z * 2); ctx.restore();
+        ctx.beginPath(); ctx.moveTo(0, -z * .42); ctx.lineTo(0, z * .42); ctx.stroke();
+      } else if (p.k === 'pill') {
+        ctx.beginPath(); ctx.arc(0, 0, z * .62, 0, 6.29); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-z * .45, 0); ctx.lineTo(z * .45, 0); ctx.stroke();
+      } else if (p.k === 'cross') {
+        const a = z * .28, b = z * .8; ctx.beginPath(); ctx.moveTo(-a, -b); ctx.lineTo(a, -b); ctx.lineTo(a, -a); ctx.lineTo(b, -a); ctx.lineTo(b, a); ctx.lineTo(a, a); ctx.lineTo(a, b); ctx.lineTo(-a, b); ctx.lineTo(-a, a); ctx.lineTo(-b, a); ctx.lineTo(-b, -a); ctx.lineTo(-a, -a); ctx.closePath(); ctx.stroke();
+        ctx.globalAlpha = p.a * .35; ctx.fill();
+      } else if (p.k === 'cell') {
+        ctx.beginPath(); ctx.ellipse(0, 0, z * .8, z * .62, 0, 0, 6.29); ctx.stroke(); ctx.globalAlpha = p.a * .5; ctx.beginPath(); ctx.ellipse(0, 0, z * .38, z * .26, 0, 0, 6.29); ctx.stroke();
+      } else if (p.k === 'mol') {
+        const R = z * .6; ctx.beginPath(); for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3; i ? ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R) : ctx.moveTo(R, 0); } ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(R, 0); ctx.lineTo(R * 1.8, 0); ctx.stroke(); ctx.beginPath(); ctx.arc(R * 1.95, 0, z * .14, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-R * .5, -R * .87); ctx.lineTo(-R * .9, -R * 1.6); ctx.stroke(); ctx.beginPath(); ctx.arc(-R * .95, -R * 1.72, z * .12, 0, 6.29); ctx.fill();
+      } else if (p.k === 'heart') {
+        const beat = 1 + .14 * Math.max(0, Math.sin(T * 3.2 + p.ph)) ** 8; ctx.scale(beat, beat); heartPath(z * .7); ctx.stroke(); ctx.globalAlpha = p.a * .35; ctx.fill();
+      } else if (p.k === 'drop') {
+        ctx.beginPath(); ctx.moveTo(0, -z * .8); ctx.bezierCurveTo(z * .55, -z * .1, z * .6, z * .55, 0, z * .62); ctx.bezierCurveTo(-z * .6, z * .55, -z * .55, -z * .1, 0, -z * .8); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function drawHelix(H) {
+      const n = 26, step = H.len / n, top = H.y - H.len / 2, amp = 22;
+      ctx.save(); ctx.lineWidth = 1.4;
+      for (let strand = 0; strand < 2; strand++) {
+        ctx.beginPath();
+        for (let i = 0; i <= n * 3; i++) { const y = top + i * step / 3, ph = i / 3 * .55 + T * H.v * 60 + strand * Math.PI; const x = H.x + Math.sin(ph) * amp; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.strokeStyle = strand ? colors[1] : colors[0]; ctx.globalAlpha = SPR_A * .9; ctx.stroke();
+      }
+      for (let i = 0; i <= n; i++) {
+        const y = top + i * step, ph = i * .55 + T * H.v * 60, x1 = H.x + Math.sin(ph) * amp, x2 = H.x + Math.sin(ph + Math.PI) * amp;
+        const front = Math.cos(ph); ctx.globalAlpha = SPR_A * (.35 + .4 * Math.abs(front)); ctx.strokeStyle = colors[2];
+        ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+        ctx.globalAlpha = SPR_A * 1.3; ctx.fillStyle = front > 0 ? colors[0] : colors[1]; ctx.beginPath(); ctx.arc(x1, y, 2.2, 0, 6.29); ctx.fill();
+      }
+      ctx.restore();
+    }
     function draw() {
       ctx.clearRect(0, 0, w, h);
+      // health layer under the ECG traces: DNA, floating pills/crosses/cells, heartbeat ripples
+      helices.forEach(drawHelix);
+      sprites.forEach(drawSprite);
+      ripples.forEach(r => { ctx.save(); ctx.globalAlpha = r.a * (1 - r.t); ctx.strokeStyle = r.c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(r.x, r.y, 8 + r.t * r.R, 0, 6.29); ctx.stroke(); ctx.restore(); });
+      ctx.globalAlpha = 1;
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       // the quiet baseline: thin mint traces, very low opacity
-      ctx.lineWidth = 1.3; ctx.strokeStyle = colors[0]; ctx.globalAlpha = opts.alpha || .1;
+      ctx.lineWidth = 1.3; ctx.strokeStyle = colors[0]; ctx.globalAlpha = opts.alpha || .13;
       lanes.forEach(L => { trace(L, 0, w); ctx.stroke(); });
       ctx.globalAlpha = 1;
       // bright sweeps
@@ -69,6 +130,11 @@
       });
     }
     function frame() {
+      T += 1 / 60;
+      const sp = 1 + boost * .05;
+      sprites.forEach((p, i) => { p.x += p.vx * sp + Math.sin(T * .6 + p.ph) * .15; p.y += p.vy * sp; p.r += p.vr * sp; if (p.y < -60 || p.x < -80 || p.x > w + 80) sprites[i] = mkSprite(false); });
+      ripples.forEach(r => { r.t += .012; }); ripples = ripples.filter(r => r.t < 1);
+      if (Math.random() < .006 + boost * .002 && ripples.length < 4) ripples.push({ x: rnd(w * .1, w * .9), y: rnd(h * .15, h * .85), R: rnd(120, 260), t: 0, a: .35, c: Math.random() < .6 ? colors[2] : colors[0] });
       lanes.forEach(L => { L.off += L.v * (1 + boost * .04); });
       sweeps.forEach(s => { s.x += s.speed * (1 + boost * .06); });
       sweeps = sweeps.filter(s => s.x - s.len < w + 10);
@@ -84,7 +150,7 @@
     document.addEventListener('visibilitychange', () => { if (reduce) return; cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(frame); });
     return {
       // a burst of heartbeats (step unlocked, button pressed …)
-      surge(n = 14) { if (reduce) return; boost = Math.max(boost, n); if (sweeps.length < lanes.length) for (let i = 0; i < Math.min(3, Math.ceil(n / 10)); i++) spawn(); },
+      surge(n = 14) { if (reduce) return; boost = Math.max(boost, n); ripples.push({ x: w / 2, y: h / 2, R: Math.max(w, h) * .45, t: 0, a: .4, c: colors[2] }); if (sweeps.length < lanes.length) for (let i = 0; i < Math.min(3, Math.ceil(n / 10)); i++) spawn(); },
       // recolour the main trace colour (used for the live day's colour)
       tint(c) { if (c) { colors[0] = c; sweeps.forEach(s => { if (Math.random() < .6) s.c = c; }); if (reduce) draw(); } }
     };
