@@ -9,10 +9,10 @@
 <meta name="theme-color" content="#061423">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/css/fonts.css?v=nb2">
-<link rel="stylesheet" href="assets/css/base.css?v=nb2">
-<link rel="stylesheet" href="assets/css/site.css?v=nb2">
-<link rel="stylesheet" href="assets/css/interact.css?v=nb2">
+<link rel="stylesheet" href="assets/css/fonts.css?v=nb3">
+<link rel="stylesheet" href="assets/css/base.css?v=nb3">
+<link rel="stylesheet" href="assets/css/site.css?v=nb3">
+<link rel="stylesheet" href="assets/css/interact.css?v=nb3">
 </head>
 <body>
 <canvas id="grid-bg" aria-hidden="true"></canvas>
@@ -71,34 +71,42 @@
 <div class="blackout" id="blackout" aria-hidden="true"><b>İLAÇ YOK</b></div>
 
 <template id="tpl-welcome">
-  <div class="wel">
-    <h2 class="hero-title" data-hero>NABIZ</h2>
-    <p class="hero-sub"><b>Sağlık Komitesi</b> — BJK Kabataş Vakfı Eğitim Forumu 2026</p>
-    <p class="hero-q">Reçete elinde, eczane karşında… ama ilaç yok.<br><span class="hl">İlaç neden yok — ve ne yapabiliriz?</span></p>
-    <div class="stats">
-      <div class="stat"><b data-count="4">0</b><span>gün</span></div>
-      <div class="stat"><b data-count="6">0</b><span>video</span></div>
-      <div class="stat"><b data-count="4">0</b><span>uzman grubu</span></div>
-      <div class="stat"><b data-count="1">0</b><span>karar taslağı</span></div>
+  <div class="wel wel-grid">
+    <div class="wel-brand">
+      <div class="mono kicker">III. Galip Vardar Eğitim Forumu · BKVEF 2026</div>
+      <h2 class="hero-title" data-hero>NABIZ</h2>
+      <svg class="wel-ecg" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30h180l14-22 18 44 16-34 10 12h342"/></svg>
+      <p class="hero-sub"><b>Sağlık Komitesi</b> · ilaca erişim</p>
+      <p class="hero-q">Reçete elinde, eczane karşında… ama ilaç yok. <span class="hl">Neden — ve ne yapabiliriz?</span></p>
     </div>
-    <div class="chair-card tilt reveal-up">
-      <div class="cc-avatar" aria-hidden="true"><span>AK</span><i></i></div>
-      <div>
-        <div class="mono kicker">Komite başkanların</div>
-        <h3>Ada Sarp Kırık &amp; Asya Aynalı</h3>
-        <p>Sağlık Komitesi başkanları. Ne zaman olursa sor — işimiz tam olarak bu.</p>
+    <div class="wel-side">
+      <div class="wel-join">
+        <div class="wel-qr" data-qr></div>
+        <div>
+          <div class="mono kicker">Telefonunla katıl</div>
+          <h3>Okut → kalbe dokun</h3>
+          <p class="mono wel-url" data-qr-url></p>
+        </div>
+      </div>
+      <div class="chair-card">
+        <div class="cc-avatar" aria-hidden="true"><span>AA</span><i></i></div>
+        <div>
+          <div class="mono kicker">Komite başkanların</div>
+          <h3>Ada Sarp Kırık &amp; Asya Aynalı</h3>
+          <p>Ne zaman olursa sor — işimiz tam olarak bu.</p>
+        </div>
       </div>
     </div>
   </div>
-  <div class="days" style="margin-top:22px">
+  <div class="days wel-days">
     <article class="day tilt" data-date="2026-11-27">
       <div class="day-top mono"><span>1. GÜN · CUMA 27 KASIM</span><em class="now-pill">ŞİMDİ</em></div>
       <h3>Tanışma</h3>
-      <p class="day-phase">Ben → Sen → Çatışma → Biz</p>
+      <p class="day-phase">Ben → Sen → Biz</p>
       <ul class="slots mono">
-        <li><b>16:20</b> Komite oryantasyonu</li>
-        <li><b>17:35</b> Kayıp Kutu + en çok kim sorumlu?</li>
-        <li><b>19:00</b> Gün biter</li>
+        <li><b>16:00</b> Açılış programı</li>
+        <li><b>17:20</b> Komite: icebreaker'lar</li>
+        <li><b>19:15</b> Konu videosu · 19:30 bitiş</li>
       </ul>
       <div class="day-bar"><span></span></div>
     </article>
@@ -107,8 +115,8 @@
       <h3>Komite Çalışması I</h3>
       <p class="day-phase">Anla → Oyna → Problemler</p>
       <ul class="slots mono">
-        <li><b>09:00</b> Açılış · 11:00 uzman semineri</li>
-        <li><b>12:45</b> Konu videosu, kavramlar, Kriz Masası</li>
+        <li><b>09:00</b> Kayıp Kutu · konu · kavramlar</li>
+        <li><b>11:00</b> Uzman semineri · 14:20 Kriz Masası</li>
         <li><b>19:30</b> Konferans yemeği</li>
       </ul>
       <div class="day-bar"><span></span></div>
@@ -119,8 +127,8 @@
       <p class="day-phase">Amaç → Çözümler → AKT</p>
       <ul class="slots mono">
         <li><b>09:00</b> Amaç cümlesi + işlem hükümleri</li>
-        <li><b>14:35</b> AKT yazımı + son kontrol</li>
-        <li><b>16:20</b> Genel kurul hazırlığı</li>
+        <li><b>14:00</b> AKT yazımı + son kontrol</li>
+        <li><b>16:15</b> Genel Kurul hazırlığı</li>
       </ul>
       <div class="day-bar"><span></span></div>
     </article>
@@ -130,8 +138,8 @@
       <p class="day-phase">Savun → Tartış → Oyla</p>
       <ul class="slots mono">
         <li><b>09:00</b> Kampüse varış</li>
-        <li><b>09:30</b> Genel Kurul başlar</li>
-        <li><b>18:00</b> Kapanış</li>
+        <li><b>09:30</b> Genel Kurul · 4 oturum</li>
+        <li><b>18:30</b> Kapanış töreni</li>
       </ul>
       <div class="day-bar"><span></span></div>
     </article>
@@ -361,15 +369,15 @@
 
 <script src="assets/js/motion.js"></script>
 <script src="assets/js/supabase.js"></script>
-<script src="assets/js/config.js?v=nb2"></script>
-<script src="assets/js/fx.js?v=nb2"></script>
-<script src="assets/js/alert.js?v=nb2"></script>
-<script src="assets/js/energy.js?v=nb2"></script>
+<script src="assets/js/config.js?v=nb3"></script>
+<script src="assets/js/fx.js?v=nb3"></script>
+<script src="assets/js/alert.js?v=nb3"></script>
+<script src="assets/js/energy.js?v=nb3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="assets/js/content.js?v=nb2"></script>
-<script src="assets/js/board.js?v=nb2"></script>
-<script src="assets/js/steps.js?v=nb2"></script>
-<script src="assets/js/interact.js?v=nb2"></script>
-<script src="assets/js/site.js?v=nb2"></script>
+<script src="assets/js/content.js?v=nb3"></script>
+<script src="assets/js/board.js?v=nb3"></script>
+<script src="assets/js/steps.js?v=nb3"></script>
+<script src="assets/js/interact.js?v=nb3"></script>
+<script src="assets/js/site.js?v=nb3"></script>
 </body>
 </html>

@@ -42,7 +42,10 @@
   html.board .bd-right.both .st-ia { margin-top: 0 !important; }
   html.board .st-ia.multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; align-items: start; }
   /* template text sized in px (the page is scaled as a whole) */
-  html.board .bd-right .hero-title { font-size: 150px; margin-top: 0; }
+  html.board .bd-right .hero-title { font-size: 190px; margin-top: 0; }
+  html.board .bd-right .wel-grid { gap: 70px; } html.board .bd-right .wel-brand .hero-q { font-size: 46px; max-width: 20ch; }
+  html.board .bd-right .wel-ecg { width: 640px; height: 60px; } html.board .bd-right .wel-qr { width: 230px; } html.board .bd-right .wel-join h3 { font-size: 40px; } html.board .bd-right .wel-url { font-size: 18px; }
+  html.board .bd-right .wel-days .day { padding: 22px 26px; } html.board .bd-right .wel-days .day h3 { font-size: 30px; } html.board .bd-right .wel-days .day-top { font-size: 15px; }
   html.board .bd-right .hero-sub { font-size: 28px; } html.board .bd-right .hero-q { font-size: 44px; }
   html.board .bd-right .stat b { font-size: 44px; } html.board .bd-right .chair-card h3 { font-size: 32px; }
   html.board .bd-right .sec-title { font-size: 80px; } html.board .bd-right .sec-lead { font-size: 22px; } html.board .bd-right .h3 { font-size: 30px; }

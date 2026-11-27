@@ -231,6 +231,12 @@
     animate([...root.children], { opacity: [0, 1], y: [50, 0], scale: [.97, 1] }, { delay: stagger(.12, { startDelay: .55 }), duration: .8, ease: [.2, .8, .2, 1] });
     q('.reveal-up').forEach(e => e.style.opacity = '');
     // welcome hero
+    // join QR on the welcome card
+    q('[data-qr]').forEach(el => {
+      const url = (window.NABIZ && NABIZ.joinUrl) || (location.origin + location.pathname);
+      if (window.qrcode && !el.firstChild) { const qq = qrcode(0, 'M'); qq.addData(url); qq.make(); const n = qq.getModuleCount(); let r = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qq.isDark(y, x)) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`; el.innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><g fill="#061423">${r}</g></svg>`; }
+      const u = el.closest('.wel-join') && el.closest('.wel-join').querySelector('[data-qr-url]'); if (u) u.textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    });
     q('[data-hero]').forEach(h => {
       const ch = FX.split(h);
       animate(ch, { y: ['100%', '0%'], opacity: [0, 1], rotateX: [-80, 0] }, { delay: stagger(.06, { startDelay: .6 }), duration: .9, ease: [.2, .8, .2, 1] });
