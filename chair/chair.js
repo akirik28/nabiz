@@ -570,12 +570,19 @@ window.GL_conflicts = function () {
     const b = $('#ls-bpage'); if (!b) return;
     const st = GL_STEPS[window.GL_curStep]; b.hidden = !(st && (st.sec || (st.ia && window.GL_iaOn && GL_iaOn())));
     b.textContent = curPage() === 1 ? '📺 Tahta: ← Kurallar' : '📺 Tahta: Devam →';
+    const vb = $('#ls-vid'); if (vb) { const on = st && st.vid && mode === 'video' && vid.v === st.vid; vb.hidden = !(st && st.vid && VIDS()[st.vid]);
+      vb.textContent = on ? '■ Videoyu kapat · adıma dön' : `🎬 Videoyu tahtada oynat${st && VIDS()[st.vid] ? ' · ' + VIDS()[st.vid].label : ''}`; vb.classList.toggle('pink', !!on); }
   };
   window.GL_boardPage = async n => {
     const { error } = await sb.rpc('nabiz_set_board', { p_pin: pin(), p_mode: 'step', p_data: { page: n, step: window.GL_curStep } });
     if (error) { alert('Tahta değiştirilemedi: ' + error.message); return; }
     mode = 'step'; bpage = n; bstep = window.GL_curStep; paint(); GL_paintBpage();
   };
+  $('#ls-vid').addEventListener('click', async () => {
+    const st = GL_STEPS[window.GL_curStep]; if (!st || !st.vid) return;
+    if (mode === 'video' && vid.v === st.vid) await set('step'); else { vid = { v: st.vid, cmd: 'play', n: Date.now() }; await set('video'); }
+    GL_paintBpage(); window.FX && FX.zap && FX.zap('up');
+  });
   $('#ls-bpage').addEventListener('click', () => { GL_boardPage(curPage() === 1 ? 0 : 1); window.FX && FX.zap && FX.zap('up'); });
   document.querySelectorAll('#rb-seg button').forEach(b => b.addEventListener('click', () => { set(b.dataset.bm); window.FX && FX.zap && FX.zap('up'); }));
   // 🎬 video on the board: pick one (it starts playing), then ▶ ⏸ ⟲
