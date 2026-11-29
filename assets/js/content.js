@@ -7,7 +7,8 @@ window.NB_VIDEOS = {
   'ilac-fiyati': { src: 'video/ilac-fiyati.mp4', poster: 'video/ilac-fiyati-poster.jpg', label: 'İlacın fiyatı nasıl belirlenir?' },
   'akt-yazimi': { src: 'video/akt-yazimi.mp4', poster: 'video/akt-yazimi-poster.jpg', label: 'AKT nasıl yazılır?' },
   'lego-yontemi': { src: 'video/lego-yontemi.mp4', poster: 'video/lego-yontemi-poster.jpg', label: 'Lego yöntemi' },
-  'genel-kurul': { src: 'video/genel-kurul.mp4', poster: 'video/genel-kurul-poster.jpg', label: 'Genel Kurul nasıl işler?' }
+  'genel-kurul': { src: 'video/genel-kurul.mp4', poster: 'video/genel-kurul-poster.jpg', label: 'Genel Kurul nasıl işler?' },
+  'kural-kitapcigi': { src: 'video/kural-kitapcigi.mp4', poster: 'video/kural-kitapcigi-poster.jpg', label: 'III. BKVEF Kural Kitapçığı' }
 };
 
 window.GL_TERMS = [
